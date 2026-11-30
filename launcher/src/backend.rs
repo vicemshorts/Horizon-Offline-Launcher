@@ -5133,7 +5133,7 @@ pub fn {f}("
     #[cfg(windows)]
     #[test]
     fn windows_native_architecture_detection_sees_the_host_under_emulation() {
-        let native = native_windows_architecture().expect("supported Windows machine");
+        let native = native_windows_architecture().map_err(|_| "Sistema Windows n?o suportado ou arquitetura desconhecida".to_string())?;
         assert!(matches!(native, "x86_64" | "aarch64"));
         if std::env::var_os("HORIZON_TEST_EXPECT_NATIVE_ARM64").is_some() {
             assert_eq!(std::env::consts::ARCH, "x86_64");

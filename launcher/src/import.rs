@@ -273,7 +273,7 @@ fn fill(
         let Some(to) = target(home, &relative, java) else {
             continue;
         };
-        fs::create_dir_all(to.parent().expect("inside home")).map_err(|e| e.to_string())?;
+        fs::create_dir_all(to.parent().ok_or_else(|| "Erro cr?tico: pasta de destino inv?lida (n?o encontrou o diret?rio pai)".to_string())?).map_err(|e| e.to_string())?;
         let mut out = fs::File::create(&to).map_err(|e| format!("{}: {e}", to.display()))?;
         // At most one byte past what is left: reading it means the archive holds more than `limit`.
         let room = limit.saturating_sub(total);
@@ -311,7 +311,7 @@ fn fill(
             sha1: f["hashes"]["sha1"].as_str().map(str::to_ascii_lowercase),
             primary: true,
         };
-        let folder = to.parent().expect("inside home");
+        let folder = to.parent().ok_or_else(|| "Erro cr?tico: pasta de destino inv?lida (n?o encontrou o diret?rio pai)".to_string())?;
         download::fetch(&file, folder, &|p| progress(&file.name, p))
             .map_err(|e| format!("{relative}: {e}"))?;
     }
